@@ -412,11 +412,23 @@ public class MainActivity extends Activity {
         });
     }
 
+    /**
+     * By name and not by action: the Quest answers the actions with Meta's own settings, which have no pairing code.
+     * The first screen only exists while developer options are on; the others are the Android settings themselves.
+     */
     private void openDeveloperSettings() {
-        for (String a : new String[]{android.provider.Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS, android.provider.Settings.ACTION_SETTINGS})
-            try { startActivity(new Intent(a).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_LAUNCH_ADJACENT)); return; }
-            catch (RuntimeException e) { android.util.Log.w(ComboReceiver.TAG, "settings: " + e); }
-        toast("De instellingen konden niet worden geopend");
+        Bundle row = new Bundle();
+        row.putString(":settings:fragment_args_key", "toggle_adb_wireless");
+        for (String name : new String[]{"Settings$DevelopmentSettingsDashboardActivity", "Settings", "homepage.SettingsHomepageActivity"})
+            try {
+                startActivity(new Intent(Intent.ACTION_MAIN).setClassName("com.android.settings", "com.android.settings." + name)
+                        .putExtra(":settings:fragment_args_key", "toggle_adb_wireless").putExtra(":settings:show_fragment_args", row)
+                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK | Intent.FLAG_ACTIVITY_LAUNCH_ADJACENT));
+                android.util.Log.i(ComboReceiver.TAG, "opened " + name);
+                if (!name.contains("Development")) toast("Zoek naar Systeem > Opties voor ontwikkelaars > Draadloze foutopsporing");
+                return;
+            } catch (RuntimeException e) { android.util.Log.w(ComboReceiver.TAG, "settings " + name + ": " + e); }
+        toast("De Android-instellingen konden niet worden geopend");
     }
 
     // ---------- clips ----------
