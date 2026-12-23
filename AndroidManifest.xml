@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.yf.clips">
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION"/>
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE"/>
+    <uses-permission android:name="android.permission.RECORD_AUDIO"/>
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+    <uses-permission android:name="android.permission.READ_MEDIA_VIDEO"/>
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32"/>
+    <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES"/>
+    <!-- INTERNET only for the headset's own ADB on localhost; the next one is given once over USB -->
+    <uses-permission android:name="android.permission.INTERNET"/>
+    <uses-permission android:name="android.permission.WRITE_SECURE_SETTINGS"/>
+    <uses-feature android:name="android.hardware.microphone" android:required="false"/>
+    <uses-feature android:name="android.hardware.touchscreen" android:required="false"/>
+    <application android:label="YF Clips" android:icon="@mipmap/icon" android:theme="@style/App"
+        android:allowBackup="false" android:extractNativeLibs="true">
+        <meta-data android:name="com.oculus.supportedDevices" android:value="quest2|questpro|quest3|quest3s"/>
+        <activity android:name=".MainActivity" android:exported="true" android:launchMode="singleTask"
+            android:resizeableActivity="true"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|keyboard|keyboardHidden|navigation|uiMode">
+            <layout android:defaultWidth="1100dp" android:defaultHeight="700dp" android:minWidth="720dp" android:minHeight="480dp"/>
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity>
+        <service android:name=".RecorderService" android:exported="false"
+            android:foregroundServiceType="mediaProjection|microphone"/>
+        <!-- DUMP is held by the adb shell user and not by ordinary apps -->
+        <!-- Setup from the PC; same guard as the receiver -->
+        <receiver android:name=".PairReceiver" android:exported="true" android:permission="android.permission.DUMP"/>
+        <receiver android:name=".ComboReceiver" android:exported="true" android:permission="android.permission.DUMP"/>
+    </application>
+</manifest>
