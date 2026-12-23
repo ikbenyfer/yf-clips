@@ -7,7 +7,7 @@ T="$A/SDK/build-tools/36.0.0"; J="$A/OpenJDK/bin"; P="$(cygpath -m "$A/SDK/platf
 export JAVA_HOME="$(cygpath -w "$A/OpenJDK")"
 rm -rf build; mkdir -p build/{classes,test,dex}
 # The core tests run alongside the build; a failing test still fails the build.
-( "$J/javac" -encoding UTF-8 -d build/test src/com/yf/clips/{SampleRing,Combo,AdbKey,TopPlan,Highlight}.java test/CoreTest.java
+( "$J/javac" -encoding UTF-8 -d build/test src/com/yf/clips/{SampleRing,Combo,AdbKey,Spake2,TopPlan,Highlight}.java test/CoreTest.java
   "$J/java" -cp build/test com.yf.clips.CoreTest ) > build/test.log 2>&1 & TESTS=$!
 "$T/aapt2" compile --dir res -o build/res.zip
 "$T/aapt2" link -o build/base.apk -I "$P" --manifest AndroidManifest.xml --java build/gen \

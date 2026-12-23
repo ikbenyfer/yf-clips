@@ -3,17 +3,26 @@
 Clips maken op de Quest 3, zoals Medal: de laatste seconden staan altijd klaar.
 Rechter trigger + rechter grip een halve seconde vasthouden = clip; de knoppen kies je zelf bij Instellingen.
 
-Download `YF-Clips.apk` bij [Releases](../../releases) en zet hem in deze map. Je hebt een Quest in ontwikkelaarsmodus
-nodig, en [adb](https://developer.android.com/tools/releases/platform-tools) in je PATH.
+## Installeren
+Download `YF-Clips.apk` bij [Releases](../../releases). Je Quest moet in ontwikkelaarsmodus staan. Installeer de APK
+bijvoorbeeld met SideQuest, of met [adb](https://developer.android.com/tools/releases/platform-tools): `adb install -r YF-Clips.apk`.
 
-1. Sluit de Quest aan met USB en draai `installeren.bat`.
-2. Open YF Clips (Onbekende bronnen) en test de knoppen bij Instellingen.
-3. Kies de lengte (5 tot 300 seconden), tik op **Start buffer** en geef toestemming.
-4. Start je game. De clips staan in de app en in `Movies/YF Clips`.
+## Knoppencombinatie instellen (eenmalig, vanaf versie 1.0.15 zonder pc)
+1. Zet wifi aan, open YF Clips (Onbekende bronnen) en tik op de gele melding.
+2. Tik op **Open instellingen** en zet **Draadloze foutopsporing** (Wireless debugging) aan.
+3. Kies daar **Koppelen met koppelingscode** (Pair device with pairing code) en laat dat venster open.
+4. Typ de 6 cijfers over in YF Clips en tik op **Koppelen**.
+
+Dit koppelen is getest tegen het echte `adb` op een pc, maar nog niet op een Quest. YF Clips krijgt hiermee het recht om
+draadloze foutopsporing zelf kort aan te zetten. Lukt het niet, dan kan het ook met USB: `zonder-pc-instellen.bat`.
+Zonder koppelen werken **Clip nu** en "clip that" ook.
+
+## Gebruiken
+1. Kies de lengte (5 tot 300 seconden), tik op **Start buffer** en geef toestemming.
+2. Start je game. De clips staan in de app en in `Movies/YF Clips`.
 
 Na een herstart open je YF Clips met wifi aan; de app start de knoppenlezer zelf. Daarna tik je op Start buffer.
-Dit is eenmalig ingesteld met `zonder-pc-instellen.bat`. Open je YF Clips langer dan een week niet, dan kan de Quest de
-sleutel vergeten; draai het script dan opnieuw. Zonder die instelling werkt `knoppen-starten.bat` (USB).
+Open je YF Clips langer dan een week niet, dan kan de Quest de sleutel vergeten; koppel dan opnieuw.
 
 ## Voor ontwikkeling
 - Bouwen: `bash build.sh` (verhoog `VERSION=2` enz. bij een update). Bewaar `yfclips.keystore`.
@@ -33,6 +42,9 @@ sleutel vergeten; draai het script dan opnieuw. Zonder die instelling werkt `kno
   `KeyReader` via localhost en zet het weer uit. Terugdraaien: YF Clips verwijderen, en in de ontwikkelaarsopties
   de USB-foutopsporingsautorisaties intrekken.
 - Testen vanaf de pc: `adb shell am broadcast -n com.yf.clips/.PairReceiver -a test-top` (of `test-voice` met `voice.raw`), uitslag in logcat `YfClips`.
+
+- Koppelen (`Pairing`, `Spake2`) draait in een eigen `app_process`, omdat gewone apps de TLS-sleutel niet mogen opvragen.
+  `test/PairTest.java` speelt de Quest na voor het echte `adb pair` (Java 25 nodig).
 
 ## Gebruikte software
 - [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) (Apache-2.0) en het KWS-model gigaspeech-3.3M uit hun releases

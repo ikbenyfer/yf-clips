@@ -77,7 +77,7 @@ final class Adb implements Closeable {
         out = socket.getOutputStream();
     }
 
-    private static SSLContext tls(AdbKey key) throws GeneralSecurityException {
+    static SSLContext tls(AdbKey key) throws GeneralSecurityException {
         X509Certificate cert = key.certificate();
         KeyManager km = new X509ExtendedKeyManager() {
             @Override public String chooseClientAlias(String[] t, Principal[] i, Socket s) { return "adb"; }

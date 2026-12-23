@@ -4,10 +4,21 @@ import java.nio.ByteBuffer;
 import java.util.*;
 
 public class CoreTest {
+    static void spake() throws Exception {
+        byte[] p = "123456".getBytes();
+        Spake2 a = new Spake2(true, p), b = new Spake2(false, p), wrong = new Spake2(false, "654321".getBytes());
+        a.finish(b.message); b.finish(a.message); wrong.finish(a.message);
+        ok(new String(b.decrypt(a.encrypt("hoi".getBytes()))).equals("hoi"), "pairing: same code, same key");
+        boolean refused = false;
+        try { wrong.decrypt(a.encrypt(p)); } catch (java.security.GeneralSecurityException e) { refused = true; }
+        ok(refused, "pairing: a wrong code is refused");
+    }
+
     static void ok(boolean b, String m) { if (!b) throw new AssertionError(m); System.out.println("ok  " + m); }
 
     public static void main(String[] a) throws Exception {
         keys();
+        spake();
         top();
         highlight();
         Random rnd = new Random(1);

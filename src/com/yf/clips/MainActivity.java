@@ -164,10 +164,10 @@ public class MainActivity extends Activity {
         side.addView(navSettings, gap(lp(FULL, dp(48), 0), 0, 6));
         side.addView(new View(this), lp(1, 0, 1));
 
-        warn = text("De knoppenlezer staat uit. Tik hier voor uitleg.", 13, 0xFF15171C, true);
+        warn = text("De knoppencombinatie staat nog uit. Tik hier om hem in te stellen.", 13, 0xFF15171C, true);
         warn.setPadding(dp(12), dp(10), dp(12), dp(10));
         press(warn, ACCENT, 12, 0);
-        warn.setOnClickListener(v -> { if (SelfStart.ready(this)) SelfStart.start(this); else comboHelp(); });
+        warn.setOnClickListener(v -> { if (SelfStart.working()) return; if (SelfStart.ready(this) && SelfStart.status == null) SelfStart.start(this); else comboHelp(); });
         side.addView(warn, gap(lp(FULL, WRAP, 0), 0, 0));
 
         LinearLayout card = box(true);
@@ -278,7 +278,7 @@ public class MainActivity extends Activity {
         if (started) SelfStart.ifNeeded(this);
         String self = SelfStart.status;
         warn.setVisibility(Prefs.buttons(this) && (keys == null || SelfStart.working()) ? View.VISIBLE : View.GONE);
-        warn.setText(self != null ? self : SelfStart.ready(this) ? "Knoppenlezer starten..." : "De knoppenlezer staat uit. Tik hier voor uitleg.");
+        warn.setText(self != null ? self : SelfStart.ready(this) ? "Knoppenlezer starten..." : "De knoppencombinatie staat nog uit. Tik hier om hem in te stellen.");
         if (seenSaved != RecorderService.saved) { seenSaved = RecorderService.saved; reload(); }
 
         if (lampCombo != null) {
@@ -381,11 +381,42 @@ public class MainActivity extends Activity {
         if (req == REQ_DELETE && res == RESULT_OK) show("clips");
     }
 
+    /** Pairing without a PC. The settings open in a window of their own, next to this one. */
     private void comboHelp() {
-        new AlertDialog.Builder(this).setTitle("Knoppenlezer starten")
-                .setMessage("Sluit de Quest met USB op de pc aan en dubbelklik op knoppen-starten.bat. Daarna mag de kabel eruit. "
-                        + "Dit is nodig na elke herstart van de Quest, tenzij je een keer zonder-pc-instellen.bat draait.\n\nZonder knoppenlezer kun je nog wel clippen met de knop Clip nu.")
-                .setPositiveButton("Oké", null).show();
+        LinearLayout l = box(true);
+        l.setPadding(dp(24), dp(12), dp(24), 0);
+        l.addView(text("Dit hoef je maar één keer te doen. Wifi moet aanstaan en je Quest moet in ontwikkelaarsmodus staan.\n\n"
+                + "1. Tik op Open instellingen en zet Draadloze foutopsporing (Wireless debugging) aan.\n"
+                + "2. Tik op die regel en kies Koppelen met koppelingscode (Pair device with pairing code).\n"
+                + "3. Laat dat venster open en typ de 6 cijfers hieronder over.\n\n"
+                + "YF Clips mag daarna zelf draadloze foutopsporing kort aanzetten om de knoppen te lezen. Zonder koppelen werken Clip nu en \"clip that\" ook.", 14, TEXT, false));
+        EditText code = new EditText(this);
+        code.setHint("Code van 6 cijfers");
+        code.setInputType(android.text.InputType.TYPE_CLASS_NUMBER);
+        code.setSingleLine();
+        l.addView(code, gap(lp(FULL, WRAP, 0), 0, 10));
+        ScrollView sc = new ScrollView(this);
+        sc.addView(l);
+        AlertDialog d = new AlertDialog.Builder(this).setTitle("Knoppencombinatie instellen").setView(sc)
+                .setPositiveButton("Koppelen", null).setNeutralButton("Open instellingen", null)
+                .setNegativeButton(SelfStart.ready(this) ? "Opnieuw proberen" : "Annuleren", (x, w) -> { if (SelfStart.ready(this)) SelfStart.start(this); }).create();
+        d.setCanceledOnTouchOutside(false);
+        d.show();
+        d.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener(v -> openDeveloperSettings());
+        d.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
+            String c = code.getText().toString().replaceAll("\\D", "");
+            if (c.length() != 6) { toast("De code heeft 6 cijfers"); return; }
+            if (!SelfStart.wirelessOn(this)) { toast("Zet eerst draadloze foutopsporing aan"); return; }
+            SelfStart.pairWithCode(this, c);
+            d.dismiss();
+        });
+    }
+
+    private void openDeveloperSettings() {
+        for (String a : new String[]{android.provider.Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS, android.provider.Settings.ACTION_SETTINGS})
+            try { startActivity(new Intent(a).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_LAUNCH_ADJACENT)); return; }
+            catch (RuntimeException e) { android.util.Log.w(ComboReceiver.TAG, "settings: " + e); }
+        toast("De instellingen konden niet worden geopend");
     }
 
     // ---------- clips ----------
